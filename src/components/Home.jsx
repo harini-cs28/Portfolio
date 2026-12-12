@@ -9,7 +9,7 @@ import Footer from "./Footer";
 
 const Home = () => {
   return (
-    <div className="bg-[#0A0A0A] min-h-screen">
+    <div className="bg-navy min-h-screen overflow-x-hidden">
       <Navbar />
       <main>
         <Hero />

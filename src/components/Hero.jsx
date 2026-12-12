@@ -1,400 +1,378 @@
-import React, { useState, useEffect } from 'react';
-import { motion } from 'framer-motion';
-import { HiDownload, HiArrowNarrowRight } from 'react-icons/hi';
-import { FiGithub, FiLinkedin, FiCode } from 'react-icons/fi';
+import { useRef, useEffect, useState } from 'react';
+import { motion, useReducedMotion } from 'framer-motion';
+import { FiGithub, FiLinkedin, FiMail } from 'react-icons/fi';
 
-const Hero = () => {
-  const [particles, setParticles] = useState([]);
+const PORTRAIT_URL = '/images/harini-portrait.png';
+const EMAIL_URL = 'mailto:harinichandrasekar07@gmail.com';
 
-  // Generate particles
+const ROLE_TEXT = 'Java Full Stack Developer';
+
+const DESCRIPTION =
+  'Computer Science student and aspiring Java Full Stack Developer who enjoys turning ideas into practical applications — building clean, reliable software that solves real problems.';
+
+const SOCIALS = [
+  { name: 'GitHub', url: 'https://github.com/harini-cs28', icon: FiGithub },
+  { name: 'LinkedIn', url: 'https://linkedin.com/in/harini-chandrasekar-5b4242331', icon: FiLinkedin },
+  { name: 'Email', url: EMAIL_URL, icon: FiMail },
+];
+
+const fadeUp = {
+  hidden: { opacity: 0, y: 28 },
+  visible: {
+    opacity: 1,
+    y: 0,
+    transition: { type: 'spring', stiffness: 100, damping: 20 },
+  },
+};
+
+const fadeUpDelayed = {
+  hidden: { opacity: 0, y: 28 },
+  visible: {
+    opacity: 1,
+    y: 0,
+    transition: { delay: 0.15, type: 'spring', stiffness: 100, damping: 20 },
+  },
+};
+
+const fadeUpLater = {
+  hidden: { opacity: 0, y: 28 },
+  visible: {
+    opacity: 1,
+    y: 0,
+    transition: { delay: 0.28, type: 'spring', stiffness: 100, damping: 20 },
+  },
+};
+
+const socialItem = {
+  hidden: { opacity: 0, y: 10 },
+  visible: (i) => ({
+    opacity: 1,
+    y: 0,
+    transition: { delay: 0.7 + i * 0.1, type: 'spring', stiffness: 150, damping: 18 },
+  }),
+};
+
+const buttonItem = {
+  hidden: { opacity: 0, y: 10 },
+  visible: (i) => ({
+    opacity: 1,
+    y: 0,
+    transition: { delay: 0.5 + i * 0.12, type: 'spring', stiffness: 150, damping: 18 },
+  }),
+};
+
+const portraitVariants = {
+  hidden: { opacity: 0, y: 24 },
+  visible: {
+    opacity: 1,
+    y: 0,
+    transition: { delay: 0.35, type: 'spring', stiffness: 90, damping: 18 },
+  },
+};
+
+function useTypewriter(phrase, { typingSpeed = 85, deletingSpeed = 50, pauseMs = 1800, enabled = true } = {}) {
+  const [text, setText] = useState(enabled ? '' : phrase);
+  const [isDeleting, setIsDeleting] = useState(false);
+
   useEffect(() => {
-    const newParticles = Array.from({ length: 40 }, () => ({
-      x: Math.random() * 100,
-      y: Math.random() * 100,
-      size: Math.random() * 3 + 1,
-      duration: Math.random() * 20 + 10,
-      delay: Math.random() * 5,
-    }));
-    setParticles(newParticles);
-  }, []);
-
-  const handleDownloadResume = () => {
-    const resumeUrl = '/resume.pdf';
-    const link = document.createElement('a');
-    link.href = resumeUrl;
-    link.download = 'Harini_Resume.pdf';
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-  };
-
-  const scrollToProjects = () => {
-    const projectsSection = document.getElementById('projects');
-    if (projectsSection) {
-      projectsSection.scrollIntoView({ behavior: 'smooth' });
+    if (!enabled) {
+      setText(phrase);
+      return undefined;
     }
-  };
 
-  // Typing Animation Component
-  const TypingText = () => {
-    const words = ["Java", "Spring Boot", "React.js", "MongoDB"];
-    const [index, setIndex] = useState(0);
-    const [subIndex, setSubIndex] = useState(0);
-    const [reverse, setReverse] = useState(false);
+    const doneTyping = text === phrase;
+    const doneDeleting = text === '';
 
-    useEffect(() => {
-      if (subIndex === words[index].length + 1 && !reverse) {
-        setReverse(true);
+    let delay = isDeleting ? deletingSpeed : typingSpeed;
+    if (doneTyping && !isDeleting) delay = pauseMs;
+    if (doneDeleting && isDeleting) delay = 400;
+
+    const timer = setTimeout(() => {
+      if (!isDeleting && !doneTyping) {
+        setText(phrase.slice(0, text.length + 1));
         return;
       }
-      if (subIndex === 0 && reverse) {
-        setReverse(false);
-        setIndex((prev) => (prev + 1) % words.length);
+      if (!isDeleting && doneTyping) {
+        setIsDeleting(true);
         return;
       }
-      const timeout = setTimeout(() => {
-        setSubIndex((prev) => prev + (reverse ? -1 : 1));
-      }, 150);
-      return () => clearTimeout(timeout);
-    }, [subIndex, index, reverse, words]);
+      if (isDeleting && !doneDeleting) {
+        setText(phrase.slice(0, text.length - 1));
+        return;
+      }
+      setIsDeleting(false);
+    }, delay);
 
-    return (
-      <span className="text-[#22D3EE] border-r-2 border-[#22D3EE] pr-1 font-medium">
-        {words[index].substring(0, subIndex)}
-      </span>
-    );
-  };
+    return () => clearTimeout(timer);
+  }, [text, isDeleting, phrase, typingSpeed, deletingSpeed, pauseMs, enabled]);
 
-  // Animation variants
-  const containerVariants = {
-    hidden: { opacity: 0 },
-    visible: {
-      opacity: 1,
-      transition: {
-        staggerChildren: 0.1,
-        delayChildren: 0.2,
-      },
-    },
-  };
+  return text;
+}
 
-  const leftContentVariants = {
-    hidden: { opacity: 0, x: -50 },
-    visible: {
-      opacity: 1,
-      x: 0,
-      transition: {
-        type: 'spring',
-        stiffness: 100,
-        damping: 20,
-        duration: 0.6,
-      },
-    },
-  };
+export default function Hero() {
+  const reduced = useReducedMotion();
+  const canvasRef = useRef(null);
+  const [particleCount, setParticleCount] = useState(55);
+  const typedRole = useTypewriter(ROLE_TEXT, { enabled: !reduced });
 
-  const rightContentVariants = {
-    hidden: { opacity: 0, x: 50 },
-    visible: {
-      opacity: 1,
-      x: 0,
-      transition: {
-        type: 'spring',
-        stiffness: 100,
-        damping: 20,
-        duration: 0.6,
-        delay: 0.2,
-      },
-    },
-  };
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
 
-  const imageVariants = {
-    hidden: { opacity: 0, scale: 0.8 },
-    visible: {
-      opacity: 1,
-      scale: 1,
-      transition: {
-        type: 'spring',
-        stiffness: 200,
-        damping: 20,
-        delay: 0.3,
-      },
-    },
-    float: {
-      y: [0, -10, 0],
-      transition: {
-        duration: 6,
-        repeat: Infinity,
-        ease: 'easeInOut',
-      },
-    },
-  };
+    let width;
+    let height;
+    let particles = [];
+    let animationId;
 
-  const buttonVariants = {
-    hover: { scale: 1.05 },
-    tap: { scale: 0.98 },
-  };
+    const resize = () => {
+      width = canvas.width = canvas.parentElement?.clientWidth || window.innerWidth;
+      height = canvas.height = canvas.parentElement?.clientHeight || window.innerHeight;
+    };
+    window.addEventListener('resize', resize);
+    resize();
 
-  const socialVariants = {
-    hidden: { opacity: 0, y: 20 },
-    visible: {
-      opacity: 1,
-      y: 0,
-      transition: {
-        delay: 0.6,
-        type: 'spring',
-        stiffness: 100,
-        damping: 15,
-      },
-    },
-    hover: {
-      y: -3,
-      transition: {
-        type: 'spring',
-        stiffness: 400,
-        damping: 15,
-      },
-    },
-  };
+    if (reduced) {
+      setParticleCount(12);
+    }
+
+    class Particle {
+      constructor() {
+        this.x = Math.random() * width;
+        this.y = Math.random() * height;
+        this.vx = (Math.random() - 0.5) * 0.35;
+        this.vy = (Math.random() - 0.5) * 0.35;
+        this.radius = Math.random() * 1.8 + 0.8;
+        this.alpha = Math.random() * 0.45 + 0.15;
+      }
+
+      update() {
+        this.x += this.vx;
+        this.y += this.vy;
+        if (this.x < 0 || this.x > width) this.vx *= -1;
+        if (this.y < 0 || this.y > height) this.vy *= -1;
+      }
+
+      draw() {
+        ctx.beginPath();
+        ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(240, 93, 105, ${this.alpha})`;
+        ctx.fill();
+      }
+    }
+
+    const initParticles = () => {
+      particles = [];
+      for (let i = 0; i < particleCount; i++) {
+        particles.push(new Particle());
+      }
+    };
+    initParticles();
+
+    const connectParticles = () => {
+      for (let i = 0; i < particles.length; i++) {
+        for (let j = i + 1; j < particles.length; j++) {
+          const dx = particles[i].x - particles[j].x;
+          const dy = particles[i].y - particles[j].y;
+          const dist = Math.sqrt(dx * dx + dy * dy);
+          if (dist < 140) {
+            ctx.beginPath();
+            ctx.moveTo(particles[i].x, particles[i].y);
+            ctx.lineTo(particles[j].x, particles[j].y);
+            ctx.strokeStyle = `rgba(240, 93, 105, ${0.18 * (1 - dist / 140)})`;
+            ctx.lineWidth = 0.7;
+            ctx.stroke();
+          }
+        }
+      }
+    };
+
+    const animate = () => {
+      ctx.clearRect(0, 0, width, height);
+      particles.forEach((p) => {
+        p.update();
+        p.draw();
+      });
+      connectParticles();
+      animationId = requestAnimationFrame(animate);
+    };
+    animate();
+
+    return () => {
+      window.removeEventListener('resize', resize);
+      cancelAnimationFrame(animationId);
+    };
+  }, [reduced, particleCount]);
+
+  const staticIfReduced = (variants) =>
+    reduced ? { visible: { opacity: 1, y: 0 } } : variants;
+
+  const PortraitImage = ({ className }) => (
+    <img
+      src={PORTRAIT_URL}
+      alt="Portrait of Harini"
+      className={className}
+      loading="eager"
+      decoding="async"
+      draggable={false}
+    />
+  );
 
   return (
     <section
       id="home"
-      className="relative w-full min-h-screen bg-black overflow-hidden"
+      className="relative w-full min-h-screen overflow-hidden bg-navy pt-20"
       style={{ scrollMarginTop: '80px' }}
     >
-      {/* Particle Background */}
-      <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        {particles.map((part, i) => (
-          <motion.div
-            key={i}
-            className="absolute rounded-full bg-gradient-to-r from-[#22D3EE] to-[#A855F7]"
-            style={{
-              left: `${part.x}%`,
-              top: `${part.y}%`,
-              width: part.size,
-              height: part.size,
-            }}
-            animate={{
-              y: [0, -40, 0],
-              x: [0, Math.random() * 20 - 10, 0],
-              opacity: [0, 0.6, 0],
-              scale: [0, 1.5, 0],
-            }}
-            transition={{
-              duration: part.duration,
-              repeat: Infinity,
-              delay: part.delay,
-              ease: "linear",
-            }}
-          />
-        ))}
-      </div>
+      <canvas ref={canvasRef} className="particle-canvas" aria-hidden="true" />
+      <div className="absolute inset-0 bg-[#1E2436]/35 pointer-events-none" />
 
-      {/* Background Gradient Orbs */}
-      <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        <div className="absolute top-0 right-0 w-[800px] h-[800px] bg-gradient-to-br from-[#22D3EE]/15 to-[#A855F7]/10 rounded-full blur-[120px]" />
-        <div className="absolute bottom-0 left-0 w-[600px] h-[600px] bg-gradient-to-tr from-[#A855F7]/15 to-[#22D3EE]/10 rounded-full blur-[120px]" />
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] bg-gradient-to-r from-[#22D3EE]/8 to-[#A855F7]/8 rounded-full blur-[100px]" />
-        
-        <div className="absolute inset-0 opacity-[0.03]" style={{
-          backgroundImage: 'radial-gradient(circle, #22D3EE 1px, transparent 1px)',
-          backgroundSize: '50px 50px'
-        }} />
-      </div>
-
-      <div className="relative z-10 w-full max-w-7xl mx-auto px-6 lg:px-8 min-h-screen flex items-center">
-        <div className="grid lg:grid-cols-2 gap-12 lg:gap-16 items-center w-full py-20 md:py-28">
-          
-          {/* LEFT COLUMN - Content */}
-          <motion.div
-            variants={containerVariants}
-            initial="hidden"
-            animate="visible"
-            className="space-y-6 order-2 lg:order-1"
-          >
-            {/* Status Badge - Gradient text */}
-            <motion.div variants={leftContentVariants}>
-              <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#111111]/80 backdrop-blur-sm border border-[#22D3EE]/30">
-                <span className="relative flex h-2 w-2">
-                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#22D3EE] opacity-75"></span>
-                  <span className="relative inline-flex rounded-full h-2 w-2 bg-[#22D3EE]"></span>
-                </span>
-                <span className="text-xs font-medium tracking-wide uppercase font-mono bg-gradient-to-r from-[#22D3EE] to-[#A855F7] bg-clip-text text-transparent">
-                  FULLSTACK DEVELOPER
-                </span>
-              </div>
-            </motion.div>
-
-            {/* Name - Larger with subtle gradient */}
-            <motion.div variants={leftContentVariants}>
-              <h1 className="font-heading text-7xl md:text-8xl lg:text-9xl font-bold tracking-tight leading-[1.05]">
-                <span className="bg-gradient-to-r from-white via-gray-200 to-[#22D3EE] bg-clip-text text-transparent">
-                  HARINI
-                </span>
-              </h1>
-            </motion.div>
-
-            {/* Role - Larger with gradient */}
-            <motion.div variants={leftContentVariants}>
-              <p className="font-heading text-xl md:text-2xl lg:text-3xl font-medium">
-                <span className="bg-gradient-to-r from-[#22D3EE] to-[#A855F7] bg-clip-text text-transparent">
-                  Java Full Stack Developer
-                </span>
-              </p>
-            </motion.div>
-
-            {/* Description */}
-            <motion.div variants={leftContentVariants}>
-              <p className="font-body text-gray-400 text-base md:text-lg leading-relaxed max-w-lg">
-                B.E. Computer Science student at Sri Eshwar College of Engineering — 
-                building full-stack web apps with{" "}
-                <TypingText />
-              </p>
-            </motion.div>
-
-            {/* Stats Section - Larger numbers */}
-            <motion.div variants={leftContentVariants} className="flex gap-10 pt-4">
-              <div>
-                <p className="font-heading text-[#22D3EE] text-4xl md:text-5xl font-bold">5+</p>
-                <p className="font-mono text-gray-500 text-xs uppercase tracking-wider mt-1">PROJECTS</p>
-              </div>
-              <div className="w-px h-14 bg-gradient-to-b from-[#22D3EE]/50 to-transparent" />
-              <div>
-                <p className="font-heading text-[#22D3EE] text-4xl md:text-5xl font-bold">3+</p>
-                <p className="font-mono text-gray-500 text-xs uppercase tracking-wider mt-1">YEARS</p>
-              </div>
-              <div className="w-px h-14 bg-gradient-to-b from-[#22D3EE]/50 to-transparent" />
-              <div>
-                <p className="font-heading text-[#22D3EE] text-4xl md:text-5xl font-bold">10+</p>
-                <p className="font-mono text-gray-500 text-xs uppercase tracking-wider mt-1">TECH</p>
-              </div>
-            </motion.div>
-
-            {/* Buttons */}
-            <motion.div variants={leftContentVariants} className="flex flex-wrap gap-4 pt-4">
-              <motion.button
-                variants={buttonVariants}
-                whileHover="hover"
-                whileTap="tap"
-                onClick={scrollToProjects}
-                className="group px-8 py-3.5 rounded-full font-semibold text-white bg-gradient-to-r from-[#22D3EE] to-[#A855F7] hover:shadow-lg hover:shadow-[#22D3EE]/30 transition-all duration-300 flex items-center gap-2 text-sm tracking-wide font-body"
-              >
-                <span>View Projects</span>
-                <HiArrowNarrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform duration-300" />
-              </motion.button>
-              
-              <motion.button
-                variants={buttonVariants}
-                whileHover="hover"
-                whileTap="tap"
-                onClick={handleDownloadResume}
-                className="px-8 py-3.5 rounded-full font-semibold text-white border border-[#22D3EE]/50 bg-[#111111]/50 backdrop-blur-sm hover:bg-[#1A1A1A] hover:border-[#22D3EE] transition-all duration-300 flex items-center gap-2 text-sm tracking-wide font-body"
-              >
-                <HiDownload className="w-4 h-4" />
-                <span>Download Resume</span>
-              </motion.button>
-            </motion.div>
-          </motion.div>
-
-          {/* RIGHT COLUMN - Profile Image & Social Links */}
-          <motion.div
-            variants={rightContentVariants}
-            initial="hidden"
-            animate="visible"
-            className="order-1 lg:order-2 flex flex-col items-center justify-center space-y-6"
-          >
-            {/* Profile Image - Static Gradient Border */}
-            <motion.div
-              variants={imageVariants}
-              animate="float"
-              className="relative"
+      <div className="relative z-20 mx-auto flex w-full max-w-7xl min-h-[calc(100vh-5rem)] px-5 sm:px-8 lg:px-10 xl:px-12">
+        <div className="grid w-full min-h-[calc(100vh-5rem)] grid-cols-1 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] gap-6 lg:gap-4 xl:gap-6">
+          {/* Left — content */}
+          <div className="relative z-30 flex w-full max-w-[600px] flex-col justify-center gap-5 py-10 sm:py-12 mx-auto lg:mx-0 lg:py-8">
+            <motion.span
+              variants={staticIfReduced(fadeUp)}
+              initial="hidden"
+              whileInView="visible"
+              viewport={{ once: true, amount: 0.3 }}
+              className="section-eyebrow"
             >
-              {/* Glowing rings */}
-              <div className="absolute inset-0 rounded-full bg-gradient-to-r from-[#22D3EE] to-[#A855F7] blur-2xl opacity-40 animate-pulse" />
-              <div className="absolute -inset-4 rounded-full bg-gradient-to-r from-[#22D3EE]/20 to-[#A855F7]/20 blur-xl" />
-              
-              {/* Static Gradient Border */}
-              <div className="relative w-72 h-72 md:w-80 md:h-80 lg:w-96 lg:h-96 rounded-full bg-gradient-to-r from-[#22D3EE] via-[#A855F7] to-[#22D3EE] p-1 shadow-2xl">
-                <div className="w-full h-full rounded-full overflow-hidden bg-gradient-to-br from-[#1A1A1A] to-[#0D0D0D]">
-                  <img 
-                    src="/image.jpeg"
-                    alt="Harini - Java Full Stack Developer"
-                    className="w-full h-full object-cover rounded-full object-[center_30%]"
-                    onError={(e) => {
-                      e.target.src = `https://placehold.co/500x500/1A1A1A/22D3EE?text=Harini`;
-                    }}
-                  />
-                </div>
-              </div>
-            </motion.div>
+              HELLO!
+            </motion.span>
 
-            {/* Social Links - Gradient border on hover */}
-            <motion.div
-              variants={socialVariants}
-              whileHover="hover"
-              className="flex gap-4 px-6 py-3 rounded-full bg-[#111111]/60 backdrop-blur-md border border-[#22D3EE]/20 hover:border-[#22D3EE]/50 transition-all duration-300"
+            <motion.h1
+              variants={staticIfReduced(fadeUpDelayed)}
+              initial="hidden"
+              whileInView="visible"
+              viewport={{ once: true, amount: 0.3 }}
+              className="font-display font-bold text-white text-[clamp(2rem,4.5vw,3.75rem)] leading-[1.12] tracking-tight"
             >
-              <motion.a
-                href="https://github.com/harini-cs28"
-                target="_blank"
-                rel="noopener noreferrer"
-                whileHover={{ y: -3, scale: 1.1 }}
-                whileTap={{ scale: 0.95 }}
-                className="w-9 h-9 rounded-full bg-[#1A1A1A] border border-[#27272A] flex items-center justify-center hover:border-[#22D3EE] hover:bg-gradient-to-br hover:from-[#22D3EE]/10 hover:to-[#A855F7]/10 transition-all duration-300 group"
+              Hello, I&apos;m{' '}
+              <span className="text-white">Harini</span>
+            </motion.h1>
+
+            {/* Single-line typing designation */}
+            <motion.div
+              variants={staticIfReduced(fadeUpLater)}
+              initial="hidden"
+              whileInView="visible"
+              viewport={{ once: true, amount: 0.3 }}
+              className="hero-role-line relative w-full max-w-full overflow-hidden"
+              aria-label={ROLE_TEXT}
+            >
+              <span
+                className="invisible block whitespace-nowrap font-display font-semibold text-coral text-[clamp(1.05rem,2.4vw,1.85rem)] leading-tight"
+                aria-hidden="true"
               >
-                <FiGithub className="w-4 h-4 text-gray-400 group-hover:text-[#22D3EE] transition-colors" />
-              </motion.a>
-              
-              <motion.a
-                href="https://linkedin.com/in/harini-chandrasekar-5b4242331"
-                target="_blank"
-                rel="noopener noreferrer"
-                whileHover={{ y: -3, scale: 1.1 }}
-                whileTap={{ scale: 0.95 }}
-                className="w-9 h-9 rounded-full bg-[#1A1A1A] border border-[#27272A] flex items-center justify-center hover:border-[#22D3EE] hover:bg-gradient-to-br hover:from-[#22D3EE]/10 hover:to-[#A855F7]/10 transition-all duration-300 group"
-              >
-                <FiLinkedin className="w-4 h-4 text-gray-400 group-hover:text-[#22D3EE] transition-colors" />
-              </motion.a>
-              
-              <motion.a
-                href="https://leetcode.com/u/harinichandrasekar_07/"
-                target="_blank"
-                rel="noopener noreferrer"
-                whileHover={{ y: -3, scale: 1.1 }}
-                whileTap={{ scale: 0.95 }}
-                className="w-9 h-9 rounded-full bg-[#1A1A1A] border border-[#27272A] flex items-center justify-center hover:border-[#22D3EE] hover:bg-gradient-to-br hover:from-[#22D3EE]/10 hover:to-[#A855F7]/10 transition-all duration-300 group"
-              >
-                <FiCode className="w-4 h-4 text-gray-400 group-hover:text-[#22D3EE] transition-colors" />
-              </motion.a>
+                {ROLE_TEXT}|
+              </span>
+              <span className="absolute inset-0 flex items-center whitespace-nowrap font-display font-semibold text-coral text-[clamp(1.05rem,2.4vw,1.85rem)] leading-tight">
+                {typedRole}
+                <span className="hero-typing-cursor ml-0.5 inline-block text-coral" aria-hidden="true">
+                  |
+                </span>
+              </span>
             </motion.div>
 
             <motion.p
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ delay: 0.8 }}
-              className="text-gray-600 text-xs font-mono text-center font-body"
+              variants={staticIfReduced(fadeUpLater)}
+              initial="hidden"
+              whileInView="visible"
+              viewport={{ once: true, amount: 0.3 }}
+              className="font-body text-text-secondary text-[15px] sm:text-base lg:text-lg leading-relaxed max-w-[480px] mt-1"
             >
-              Connect with me
+              {DESCRIPTION}
             </motion.p>
+
+            <motion.div
+              variants={staticIfReduced({ hidden: { opacity: 0 }, visible: { opacity: 1 } })}
+              initial="hidden"
+              whileInView="visible"
+              viewport={{ once: true, amount: 0.3 }}
+              className="flex flex-wrap gap-3 sm:gap-4 mt-3"
+            >
+              <motion.button
+                variants={staticIfReduced(buttonItem)}
+                initial="hidden"
+                animate="visible"
+                custom={0}
+                whileHover={reduced ? undefined : { scale: 1.04 }}
+                whileTap={reduced ? undefined : { scale: 0.96 }}
+                onClick={() =>
+                  document.getElementById('projects')?.scrollIntoView({ behavior: 'smooth' })
+                }
+                className="hero-btn-primary btn-primary"
+              >
+                View Projects
+              </motion.button>
+
+              <motion.button
+                variants={staticIfReduced(buttonItem)}
+                initial="hidden"
+                animate="visible"
+                custom={1}
+                whileHover={reduced ? undefined : { scale: 1.04 }}
+                whileTap={reduced ? undefined : { scale: 0.96 }}
+                onClick={() =>
+                  document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' })
+                }
+                className="hero-btn-secondary btn-secondary"
+              >
+                Contact Me
+              </motion.button>
+            </motion.div>
+
+            <div className="flex flex-wrap items-center gap-3 sm:gap-4 mt-5">
+              {SOCIALS.map((social, i) => {
+                const Icon = social.icon;
+                return (
+                  <motion.a
+                    key={social.name}
+                    href={social.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={social.name}
+                    variants={socialItem}
+                    initial="hidden"
+                    animate="visible"
+                    custom={i}
+                    whileHover={reduced ? undefined : { y: -3, scale: 1.08 }}
+                    whileTap={reduced ? undefined : { scale: 0.92 }}
+                    className="hero-social-icon flex h-11 w-11 items-center justify-center rounded-full border border-[#2A3144] bg-[#1E2436]/80 transition-colors duration-200 hover:border-coral/50 hover:bg-coral/20"
+                  >
+                    <Icon className="pointer-events-none h-5 w-5 text-text-secondary transition-colors duration-200" />
+                  </motion.a>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Right — large bottom-aligned portrait (desktop / tablet landscape) */}
+          <motion.div
+            variants={staticIfReduced(portraitVariants)}
+            initial="hidden"
+            whileInView="visible"
+            viewport={{ once: true, amount: 0.15 }}
+            className="relative z-10 hidden min-h-[420px] w-full lg:flex lg:h-full lg:min-h-0 items-end justify-center xl:justify-center lg:pr-4 xl:pr-8 2xl:pr-14"
+          >
+            <div className="hero-portrait-glow" aria-hidden="true" />
+            <PortraitImage className="relative z-10 block h-auto w-[88%] max-w-[560px] xl:w-[92%] xl:max-w-[620px] 2xl:max-w-[680px] max-h-[calc(100vh-5rem)] object-contain object-bottom select-none pointer-events-none" />
+          </motion.div>
+
+          {/* Mobile / small tablet portrait */}
+          <motion.div
+            variants={staticIfReduced(portraitVariants)}
+            initial="hidden"
+            whileInView="visible"
+            viewport={{ once: true, amount: 0.15 }}
+            className="relative z-10 flex w-full items-end justify-center pb-0 lg:hidden"
+          >
+            <div className="hero-portrait-glow hero-portrait-glow--mobile" aria-hidden="true" />
+            <PortraitImage className="relative z-10 block h-auto w-[min(78%,340px)] sm:w-[min(70%,400px)] max-h-[55vh] object-contain object-bottom select-none pointer-events-none" />
           </motion.div>
         </div>
       </div>
-
-      {/* Scroll Indicator */}
-      <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ delay: 1, duration: 0.6 }}
-        className="absolute bottom-8 left-1/2 transform -translate-x-1/2 flex flex-col items-center gap-2 z-20"
-      >
-        <span className="text-gray-600 text-[10px] tracking-widest font-medium font-mono">SCROLL</span>
-        <motion.div
-          animate={{ y: [0, 8, 0] }}
-          transition={{ duration: 1.5, repeat: Infinity, ease: "easeInOut" }}
-          className="w-0.5 h-5 bg-gradient-to-b from-[#22D3EE] to-[#A855F7] rounded-full"
-        />
-      </motion.div>
     </section>
   );
-};
-
-export default Hero;
+}

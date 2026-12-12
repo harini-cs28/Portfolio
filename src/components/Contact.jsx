@@ -1,13 +1,88 @@
-import React, { useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { motion } from 'framer-motion';
-import { 
-  FiMail, FiPhone, FiMapPin, FiGithub, 
-  FiLinkedin, FiSend, FiCheckCircle, FiAlertCircle,
-  FiCode
+import {
+  FiMail,
+  FiPhone,
+  FiMapPin,
+  FiGithub,
+  FiLinkedin,
+  FiSend,
+  FiCheckCircle,
+  FiAlertCircle,
+  FiCode,
 } from 'react-icons/fi';
 import emailjs from '@emailjs/browser';
 
-const Contact = () => {
+const EMAILJS_SERVICE_ID = 'service_iw4l0do';
+const EMAILJS_TEMPLATE_ID = 'template_tttqhrj';
+const EMAILJS_PUBLIC_KEY = 'SQ2_mpAZBkT4opbbh';
+
+const contactInfo = [
+  {
+    icon: FiMail,
+    title: 'Email',
+    value: 'harinichandrasekar07@gmail.com',
+    link: 'mailto:harinichandrasekar07@gmail.com',
+  },
+  {
+    icon: FiPhone,
+    title: 'Phone',
+    value: '+91 7845992874',
+    link: 'tel:+917845992874',
+  },
+  {
+    icon: FiMapPin,
+    title: 'Location',
+    value: 'Coimbatore, Tamil Nadu, India',
+    link: null,
+  },
+];
+
+const socialLinks = [
+  {
+    name: 'GitHub',
+    icon: FiGithub,
+    url: 'https://github.com/harini-cs28',
+  },
+  {
+    name: 'LinkedIn',
+    icon: FiLinkedin,
+    url: 'https://linkedin.com/in/harini-chandrasekar-5b4242331',
+  },
+  {
+    name: 'LeetCode',
+    icon: FiCode,
+    url: 'https://leetcode.com/u/harinichandrasekar_07/',
+  },
+];
+
+const containerVariants = {
+  hidden: { opacity: 0 },
+  visible: {
+    opacity: 1,
+    transition: { staggerChildren: 0.1, delayChildren: 0.12 },
+  },
+};
+
+const fadeUpVariants = {
+  hidden: { opacity: 0, y: 28 },
+  visible: {
+    opacity: 1,
+    y: 0,
+    transition: { type: 'spring', stiffness: 100, damping: 20 },
+  },
+};
+
+const cardVariants = {
+  hidden: { opacity: 0, y: 20 },
+  visible: {
+    opacity: 1,
+    y: 0,
+    transition: { type: 'spring', stiffness: 100, damping: 16 },
+  },
+};
+
+export default function Contact() {
   const formRef = useRef();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [showSuccess, setShowSuccess] = useState(false);
@@ -16,18 +91,13 @@ const Contact = () => {
     name: '',
     email: '',
     subject: '',
-    message: ''
+    message: '',
   });
-
-  // EmailJS Configuration
-  const EMAILJS_SERVICE_ID = 'service_iw4l0do';
-  const EMAILJS_TEMPLATE_ID = 'template_tttqhrj';
-  const EMAILJS_PUBLIC_KEY = 'SQ2_mpAZBkT4opbbh';
 
   const handleChange = (e) => {
     setFormData({
       ...formData,
-      [e.target.name]: e.target.value
+      [e.target.name]: e.target.value,
     });
   };
 
@@ -42,7 +112,7 @@ const Contact = () => {
         formRef.current,
         EMAILJS_PUBLIC_KEY
       );
-      
+
       setShowSuccess(true);
       setFormData({ name: '', email: '', subject: '', message: '' });
       setTimeout(() => setShowSuccess(false), 5000);
@@ -55,212 +125,75 @@ const Contact = () => {
     }
   };
 
-  const contactInfo = [
-    {
-      icon: FiMail,
-      title: "Email",
-      value: "harinichandrasekar07@gmail.com",
-      link: "mailto:harinichandrasekar07@gmail.com",
-      color: "#22D3EE"
-    },
-    {
-      icon: FiPhone,
-      title: "Phone",
-      value: "+91 7845992874",
-      link: "tel:+917845992874",
-      color: "#A855F7"
-    },
-    {
-      icon: FiMapPin,
-      title: "Location",
-      value: "Coimbatore, Tamil Nadu, India",
-      link: null,
-      color: "#22D3EE"
-    }
-  ];
-
-  const socialLinks = [
-    {
-      name: "GitHub",
-      icon: FiGithub,
-      url: "https://github.com/harini-cs28",
-      color: "#FFFFFF"
-    },
-    {
-      name: "LinkedIn",
-      icon: FiLinkedin,
-      url: "https://linkedin.com/in/harini-chandrasekar-5b4242331",
-      color: "#0A66C2"
-    },
-    {
-      name: "LeetCode",
-      icon: FiCode,
-      url: "https://leetcode.com/u/harinichandrasekar_07/",
-      color: "#FFA116"
-    }
-  ];
-
-  const containerVariants = {
-    hidden: { opacity: 0 },
-    visible: {
-      opacity: 1,
-      transition: {
-        staggerChildren: 0.1,
-        delayChildren: 0.2,
-      },
-    },
-  };
-
-  const fadeUpVariants = {
-    hidden: { opacity: 0, y: 30 },
-    visible: {
-      opacity: 1,
-      y: 0,
-      transition: {
-        type: 'spring',
-        stiffness: 100,
-        damping: 20,
-      },
-    },
-  };
-
-  const cardVariants = {
-    hidden: { opacity: 0, y: 20 },
-    visible: {
-      opacity: 1,
-      y: 0,
-      transition: {
-        type: 'spring',
-        stiffness: 100,
-        damping: 15,
-      },
-    },
-    hover: {
-      y: -5,
-      transition: {
-        type: 'spring',
-        stiffness: 400,
-        damping: 15,
-      },
-    },
-  };
-
-  const itemVariants = {
-    hidden: { opacity: 0, x: -20 },
-    visible: (i) => ({
-      opacity: 1,
-      x: 0,
-      transition: {
-        delay: i * 0.1,
-        type: 'spring',
-        stiffness: 100,
-        damping: 15,
-      },
-    }),
-  };
-
   return (
-    <section
-      id="contact"
-      className="relative w-full bg-black py-24 md:py-32"
-      style={{ scrollMarginTop: '80px' }}
-    >
-      {/* Cyber Cyan Background Effects */}
-      <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[800px] bg-[#22D3EE]/5 rounded-full blur-[150px]" />
-        <div className="absolute bottom-0 left-0 w-[500px] h-[500px] bg-[#A855F7]/5 rounded-full blur-[120px]" />
-        <div className="absolute top-0 right-0 w-[400px] h-[400px] bg-[#22D3EE]/5 rounded-full blur-[100px]" />
-        
-        {/* Grid pattern */}
-        <div className="absolute inset-0 opacity-5" style={{
-          backgroundImage: 'radial-gradient(circle, #22D3EE 1px, transparent 1px)',
-          backgroundSize: '40px 40px'
-        }} />
+    <section id="contact" className="section-shell section-shell--primary">
+      <div className="absolute inset-0 pointer-events-none overflow-hidden">
+        <div className="absolute top-1/3 left-1/2 -translate-x-1/2 w-[480px] h-[480px] rounded-full bg-coral/8 blur-[130px]" />
       </div>
 
-      <div className="relative z-10 max-w-7xl mx-auto px-6 lg:px-8">
-        {/* Section Header */}
+      <div className="section-container">
         <motion.div
           variants={containerVariants}
           initial="hidden"
           whileInView="visible"
           viewport={{ once: true, amount: 0.2 }}
-          className="text-center mb-12 md:mb-16"
+          className="section-header"
         >
-          <motion.div variants={fadeUpVariants} className="space-y-4">
-            <div className="flex items-center justify-center gap-3">
-              <div className="w-12 h-px bg-gradient-to-r from-transparent via-[#22D3EE] to-transparent" />
-              <span className="text-[#22D3EE] text-xs font-medium tracking-wider uppercase font-satoshi">
-                Let's Connect
-              </span>
-              <div className="w-12 h-px bg-gradient-to-r from-transparent via-[#22D3EE] to-transparent" />
-            </div>
-            <h2 className="font-clash text-4xl md:text-5xl lg:text-6xl font-bold text-white tracking-tight">
-              Get In{' '}
-              <span className="bg-gradient-to-r from-[#22D3EE] via-[#A855F7] to-[#22D3EE] bg-clip-text text-transparent animate-gradient">
-                Touch
-              </span>
+          <motion.div variants={fadeUpVariants} className="space-y-3">
+            <p className="section-eyebrow">Let&apos;s Connect</p>
+            <h2 className="section-title">
+              Get In <span className="accent">Touch</span>
             </h2>
-            <div className="w-24 h-0.5 bg-gradient-to-r from-[#22D3EE] to-[#A855F7] mx-auto" />
-            <p className="font-inter text-gray-400 text-base max-w-2xl mx-auto mt-4">
-              I'm always open to discussing technology, software development, internships, 
+            <div className="section-divider" />
+            <p className="section-subtitle mt-4">
+              I&apos;m always open to discussing technology, software development, internships,
               collaboration opportunities, and innovative projects
             </p>
           </motion.div>
         </motion.div>
 
-        {/* Two Column Layout */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-8">
-          
-          {/* Left Column - Contact Information */}
           <motion.div
             variants={cardVariants}
             initial="hidden"
             whileInView="visible"
             viewport={{ once: true }}
-            whileHover="hover"
-            className="bg-[#111111]/40 backdrop-blur-sm border border-[#27272A] rounded-2xl p-6 hover:border-[#22D3EE]/50 transition-all duration-500"
+            className="cyber-card p-6 md:p-7"
           >
-            <div className="relative">
-              <div className="absolute inset-0 bg-gradient-to-r from-[#22D3EE]/0 via-[#22D3EE]/0 to-[#A855F7]/0 rounded-2xl transition-all duration-700 pointer-events-none" />
-              
-              <h3 className="font-inter font-bold text-white text-xl mb-6">Contact Information</h3>
-              
-              <div className="space-y-5 mb-8">
-                {contactInfo.map((info, idx) => (
-                  <motion.div
-                    key={info.title}
-                    custom={idx}
-                    variants={itemVariants}
-                    initial="hidden"
-                    whileInView="visible"
-                    viewport={{ once: true }}
-                    className="flex items-start gap-4 group"
-                  >
-                    <div className="w-10 h-10 rounded-xl bg-[#22D3EE]/10 border border-[#22D3EE]/20 flex items-center justify-center group-hover:scale-110 transition-transform duration-300">
-                      <info.icon className="w-5 h-5" style={{ color: info.color }} />
+            <h3 className="card-title mb-6">Contact Information</h3>
+
+            <div className="mb-8 space-y-5">
+              {contactInfo.map((info) => {
+                const Icon = info.icon;
+                return (
+                  <div key={info.title} className="group flex items-start gap-4">
+                    <div className="icon-chip transition-transform duration-250 group-hover:scale-110">
+                      <Icon className="w-5 h-5" />
                     </div>
                     <div>
-                      <p className="text-gray-500 text-xs font-medium mb-1">{info.title}</p>
+                      <p className="small-text mb-1 font-display font-medium">{info.title}</p>
                       {info.link ? (
-                        <a 
+                        <a
                           href={info.link}
-                          className="text-white text-sm hover:text-[#22D3EE] transition-colors"
+                          className="text-sm text-white transition-colors hover:text-coral break-all"
                         >
                           {info.value}
                         </a>
                       ) : (
-                        <p className="text-white text-sm">{info.value}</p>
+                        <p className="text-sm text-white">{info.value}</p>
                       )}
                     </div>
-                  </motion.div>
-                ))}
-              </div>
+                  </div>
+                );
+              })}
+            </div>
 
-              <div className="pt-5 border-t border-[#27272A]">
-                <p className="text-gray-500 text-xs font-medium mb-4">Connect with me</p>
-                <div className="flex gap-3">
-                  {socialLinks.map((social) => (
+            <div className="border-t border-border pt-5">
+              <p className="small-text mb-4 font-display font-medium">Connect with me</p>
+              <div className="flex gap-3">
+                {socialLinks.map((social) => {
+                  const Icon = social.icon;
+                  return (
                     <motion.a
                       key={social.name}
                       href={social.url}
@@ -268,102 +201,111 @@ const Contact = () => {
                       rel="noopener noreferrer"
                       whileHover={{ y: -3, scale: 1.05 }}
                       whileTap={{ scale: 0.95 }}
-                      className="w-10 h-10 rounded-xl bg-[#1A1A1A] border border-[#27272A] flex items-center justify-center hover:border-[#22D3EE] group transition-all duration-300"
+                      aria-label={social.name}
+                      className="hero-social-icon flex h-10 w-10 items-center justify-center rounded-xl border border-border bg-navy transition-colors duration-250 hover:border-coral/50 hover:bg-coral/15"
                     >
-                      <social.icon className="w-5 h-5 text-gray-400 group-hover:text-[#22D3EE] transition-colors" />
+                      <Icon className="w-5 h-5 text-text-secondary transition-colors" />
                     </motion.a>
-                  ))}
-                </div>
+                  );
+                })}
               </div>
             </div>
           </motion.div>
 
-          {/* Right Column - Contact Form */}
           <motion.div
             variants={cardVariants}
             initial="hidden"
             whileInView="visible"
             viewport={{ once: true }}
-            whileHover="hover"
-            className="bg-[#111111]/40 backdrop-blur-sm border border-[#27272A] rounded-2xl p-6 hover:border-[#22D3EE]/50 transition-all duration-500"
+            className="cyber-card p-6 md:p-7"
           >
-            <h3 className="font-inter font-bold text-white text-xl mb-6">Send a Message</h3>
-            
-            {/* Success Toast */}
+            <h3 className="card-title mb-6">Send a Message</h3>
+
             {showSuccess && (
               <motion.div
-                initial={{ opacity: 0, y: -20 }}
+                initial={{ opacity: 0, y: -12 }}
                 animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0 }}
-                className="mb-4 p-3 rounded-xl bg-[#10B981]/10 border border-[#10B981]/30 flex items-center gap-2"
+                className="mb-4 flex items-center gap-2 rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-3"
               >
-                <FiCheckCircle className="w-4 h-4 text-[#10B981]" />
-                <p className="text-[#10B981] text-sm">Message sent successfully! I'll get back to you soon.</p>
+                <FiCheckCircle className="w-4 h-4 text-emerald-400 flex-shrink-0" />
+                <p className="text-sm text-emerald-300">
+                  Message sent successfully! I&apos;ll get back to you soon.
+                </p>
               </motion.div>
             )}
 
-            {/* Error Toast */}
             {showError && (
               <motion.div
-                initial={{ opacity: 0, y: -20 }}
+                initial={{ opacity: 0, y: -12 }}
                 animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0 }}
-                className="mb-4 p-3 rounded-xl bg-[#EF4444]/10 border border-[#EF4444]/30 flex items-center gap-2"
+                className="mb-4 flex items-center gap-2 rounded-xl border border-coral/40 bg-coral/10 p-3"
               >
-                <FiAlertCircle className="w-4 h-4 text-[#EF4444]" />
-                <p className="text-[#EF4444] text-sm">Failed to send message. Please try again.</p>
+                <FiAlertCircle className="w-4 h-4 text-coral flex-shrink-0" />
+                <p className="text-sm text-coral">Failed to send message. Please try again.</p>
               </motion.div>
             )}
 
             <form ref={formRef} onSubmit={handleSubmit} className="space-y-4">
               <div>
-                <label className="text-gray-400 text-sm font-medium mb-2 block">Full Name</label>
+                <label htmlFor="contact-name" className="form-label">
+                  Full Name
+                </label>
                 <input
+                  id="contact-name"
                   type="text"
                   name="name"
                   value={formData.name}
                   onChange={handleChange}
                   required
-                  className="w-full px-4 py-3 rounded-xl bg-[#1A1A1A] border border-[#27272A] text-white text-sm focus:outline-none focus:border-[#22D3EE] transition-all duration-300"
+                  className="form-input"
                   placeholder="John Doe"
                 />
               </div>
 
               <div>
-                <label className="text-gray-400 text-sm font-medium mb-2 block">Email Address</label>
+                <label htmlFor="contact-email" className="form-label">
+                  Email Address
+                </label>
                 <input
+                  id="contact-email"
                   type="email"
                   name="email"
                   value={formData.email}
                   onChange={handleChange}
                   required
-                  className="w-full px-4 py-3 rounded-xl bg-[#1A1A1A] border border-[#27272A] text-white text-sm focus:outline-none focus:border-[#22D3EE] transition-all duration-300"
+                  className="form-input"
                   placeholder="john@example.com"
                 />
               </div>
 
               <div>
-                <label className="text-gray-400 text-sm font-medium mb-2 block">Subject</label>
+                <label htmlFor="contact-subject" className="form-label">
+                  Subject
+                </label>
                 <input
+                  id="contact-subject"
                   type="text"
                   name="subject"
                   value={formData.subject}
                   onChange={handleChange}
                   required
-                  className="w-full px-4 py-3 rounded-xl bg-[#1A1A1A] border border-[#27272A] text-white text-sm focus:outline-none focus:border-[#22D3EE] transition-all duration-300"
+                  className="form-input"
                   placeholder="Collaboration Opportunity"
                 />
               </div>
 
               <div>
-                <label className="text-gray-400 text-sm font-medium mb-2 block">Message</label>
+                <label htmlFor="contact-message" className="form-label">
+                  Message
+                </label>
                 <textarea
+                  id="contact-message"
                   name="message"
                   value={formData.message}
                   onChange={handleChange}
                   required
                   rows="4"
-                  className="w-full px-4 py-3 rounded-xl bg-[#1A1A1A] border border-[#27272A] text-white text-sm focus:outline-none focus:border-[#22D3EE] transition-all duration-300 resize-none"
+                  className="form-input resize-none"
                   placeholder="Tell me about your project or opportunity..."
                 />
               </div>
@@ -371,23 +313,21 @@ const Contact = () => {
               <motion.button
                 type="submit"
                 disabled={isSubmitting}
-                whileHover={{ scale: 1.02 }}
-                whileTap={{ scale: 0.98 }}
-                className={`w-full py-3 rounded-xl font-semibold text-white transition-all duration-300 flex items-center justify-center gap-2 ${
-                  isSubmitting 
-                    ? 'bg-gray-600 cursor-not-allowed' 
-                    : 'bg-gradient-to-r from-[#22D3EE] to-[#A855F7] hover:shadow-lg hover:shadow-[#22D3EE]/25'
+                whileHover={isSubmitting ? undefined : { scale: 1.02 }}
+                whileTap={isSubmitting ? undefined : { scale: 0.98 }}
+                className={`btn-primary w-full !rounded-xl ${
+                  isSubmitting ? 'opacity-70 cursor-not-allowed' : ''
                 }`}
               >
                 {isSubmitting ? (
                   <>
-                    <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-                    <span>Sending...</span>
+                    <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/30 border-t-white" />
+                    Sending...
                   </>
                 ) : (
                   <>
                     <FiSend className="w-4 h-4" />
-                    <span>Send Message</span>
+                    Send Message
                   </>
                 )}
               </motion.button>
@@ -395,34 +335,20 @@ const Contact = () => {
           </motion.div>
         </div>
 
-        {/* Bottom Note */}
         <motion.div
           initial={{ opacity: 0 }}
           whileInView={{ opacity: 1 }}
-          transition={{ delay: 0.6, duration: 0.6 }}
+          transition={{ delay: 0.35, duration: 0.5 }}
           viewport={{ once: true }}
           className="text-center mt-12"
         >
-          <div className="inline-flex items-center gap-2 text-gray-600 text-xs font-mono">
-            <span className="text-[#22D3EE]">✦</span>
-            <span>Available for freelance and internship opportunities</span>
-            <span className="text-[#22D3EE]">✦</span>
-          </div>
+          <p className="small-text inline-flex items-center gap-2">
+            <span className="text-coral">✦</span>
+            Available for freelance and internship opportunities
+            <span className="text-coral">✦</span>
+          </p>
         </motion.div>
       </div>
-
-      <style jsx>{`
-        @keyframes gradient {
-          0%, 100% { background-position: 0% 50%; }
-          50% { background-position: 100% 50%; }
-        }
-        .animate-gradient {
-          background-size: 200% auto;
-          animation: gradient 3s ease infinite;
-        }
-      `}</style>
     </section>
   );
-};
-
-export default Contact;
+}
